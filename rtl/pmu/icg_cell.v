@@ -6,7 +6,7 @@ module icg_cell (
     input  wire scan_en,
     output wire gclk
 );
-    reg en_latch;
+    /* verilator lint_off LATCH */ reg en_latch;
 
     always @(*) begin
         if (!clk)

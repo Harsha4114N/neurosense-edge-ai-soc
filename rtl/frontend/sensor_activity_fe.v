@@ -24,7 +24,7 @@ module sensor_activity_fe (
 
     wire [12:0] p_ext    = {prev_sample[11], prev_sample};
     wire [12:0] pair_sum = p_ext + s_ext;
-    wire [12:0] abs_pair = pair_sum[12] ? (~pair_sum + 13'd1) : pair_sum;
+    /* verilator lint_off UNUSEDSIGNAL */ wire [12:0] abs_pair = pair_sum[12] ? (~pair_sum + 13'd1) : pair_sum;
     wire [7:0]  feat_val = abs_pair[12] ? 8'd127 : {1'b0, abs_pair[11:5]};
 
     genvar g;
