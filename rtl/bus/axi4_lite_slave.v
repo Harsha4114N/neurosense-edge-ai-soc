@@ -43,7 +43,6 @@ module axi4_lite_slave (
     input  wire [31:0] executed_macs
 );
 
-    reg [5:0] awaddr_lat;
     wire wr_en = s_axi_awvalid && s_axi_wvalid && !s_axi_bvalid;
     wire rd_en = s_axi_arvalid && !s_axi_rvalid;
 
@@ -57,7 +56,6 @@ module axi4_lite_slave (
             irq_clear  <= 1'b0; force_wake <= 1'b0;
             energy_thresh <= 24'd5000;
             mem_we <= 1'b0; mem_bank <= 2'd0; mem_addr <= 8'd0; mem_wdata <= 12'd0;
-            awaddr_lat <= 6'd0;
         end else begin
             irq_clear <= 1'b0;
             mem_we    <= 1'b0;
@@ -65,7 +63,6 @@ module axi4_lite_slave (
             s_axi_wready  <= wr_en;
 
             if (wr_en) begin
-                awaddr_lat   <= s_axi_awaddr[5:0];
                 s_axi_bvalid <= 1'b1;
                 case (s_axi_awaddr[5:2])
                     4'h0: begin

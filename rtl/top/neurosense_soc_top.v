@@ -37,7 +37,7 @@ module neurosense_soc_top (
     wire [11:0] mem_wdata;
 
     wire        frame_done, wake_req;
-    wire [23:0] last_energy;
+    /* verilator lint_off UNUSEDSIGNAL */ wire [23:0] last_energy;
     wire [127:0] feat_flat;
 
     wire        core_clk_en, start_infer, core_clk, infer_done;

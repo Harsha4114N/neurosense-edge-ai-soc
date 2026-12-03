@@ -1,0 +1,18 @@
+{
+    "DESIGN_NAME": "neurosense_soc_top",
+    "VERILOG_FILES": [
+        "dir::../../rtl/bus/axi4_lite_slave.v",
+        "dir::../../rtl/frontend/sensor_activity_fe.v",
+        "dir::../../rtl/pmu/icg_cell.v",
+        "dir::../../rtl/pmu/neurosense_pmu.v",
+        "dir::../../rtl/core/sparse_tensor_core.v",
+        "dir::../../rtl/top/neurosense_soc_top.v"
+    ],
+    "CLOCK_PORT": "clk",
+    "CLOCK_PERIOD": 20.0,
+    "FP_CORE_UTIL": 40,
+    "PL_TARGET_DENSITY": 0.50,
+    "RT_MAX_LAYER": "met4",
+    "SYNTH_AUTONAME": true,
+    "GRT_ALLOW_CONGESTION": false
+}
