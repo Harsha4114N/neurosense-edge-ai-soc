@@ -1,0 +1,36 @@
+# NeuroSense-SoC: Always-On Sparsity-Aware Edge-AI Silicon (RTL-to-GDSII)
+
+An end-to-end **Always-On Edge-AI System-on-Chip (SoC)** designed in synthesizable Verilog, verified bit-exact against a pruned INT8 neural network golden model, and physically implemented from **RTL to GDSII** on the **SkyWater 130nm (`sky130_fd_sc_hd`)** PDK using **OpenLane 2 (`v2.3.10`)**.
+
+## Problem Solved
+Always-on edge devices (acoustic wake-word engines, wearable health monitors, industrial vibration sensors) waste >80% of system energy waking a host CPU during background silence and executing redundant zero-valued MAC operations on pruned neural networks. **NeuroSense-SoC** solves both bottlenecks in dedicated silicon:
+1. **Zero-CPU Activity Front-End (`sensor_activity_fe`):** Continuously ingests 12-bit signed ADC samples, computes 32-sample sliding frame energy, extracts a 16-bin `INT8` feature vector, and gates out background noise before waking downstream compute.
+2. **Autonomous Power Management Unit (`neurosense_pmu`):** Drives a 4-state FSM (`DEEP_SLEEP` -> `SENSE_CAPTURE` -> `INFER_ACTIVE` -> `HOST_IRQ`), keeping the Tensor Core clock-gated during silence and raising `host_irq` only when a target event class (`1–3`) is detected.
+3. **Dual-Sparsity INT8 Tensor Core (`sparse_tensor_core`):** Combines **4-bit Zero-Run-Length Encoding (RLE)** (`{skip[3:0], weight[7:0]}`) to jump over pruned weights in zero cycles with **Dynamic Activation Operand Isolation** to clamp multiplier inputs to zero whenever activations equal zero.
+4. **32-Bit AXI4-Lite Host Interface (`axi4_lite_slave`):** Memory-mapped control, dynamic weight programming, and live hardware telemetry counters.
+
+## Closed-Loop Verification & Sparsity Benchmarks
+Verified across an 8-frame sensor stream (`fw/golden_model/sparse_model_gen.py` vs. `tb/soc/tb_neurosense_soc.v`):
+- **Model Weight Sparsity:** `68.0%` Layer-1 static sparsity, `64.1%` Layer-2 static sparsity
+- **Dynamic Compute Reduction:** **`1,424` skipped MACs** vs. **`496` executed MACs** (**74.2% MAC reduction**)
+- **Always-On Duty Cycle:** **`732 / 1,769` active core cycles** (**58.6% clock-gated sleep savings**)
+
+## SkyWater 130nm Silicon Sign-Off (`neurosense_soc_top`)
+| Metric | Result | Status |
+| :--- | :---: | :---: |
+| **Process / Standard Cell Library** | SkyWater 130nm (`sky130_fd_sc_hd`) | Verified |
+| **Standard Cell Instance Count** | `46,784` cells | Clean |
+| **Die Dimensions (`W × H`)** | `718.80 µm × 729.52 µm` (`0.524 mm²`) | Clean |
+| **Core Area & Utilization** | `500,330 µm²` (`63.09%`) | Clean |
+| **Total Routed Wirelength** | `860.97 mm` (`860,970 µm`) | Clean |
+| **Nominal Setup WNS (`40 MHz` / `25 ns`)** | `0.00 ns` (`0` violations; `33.0 MHz` SS max) | **Passed** |
+| **Multi-Corner Hold Violations** | `0` across all PVT corners | **Passed** |
+| **Total Active Inference Power** | `18.36 mW` (clock-gated idle) | Verified |
+| **Physical Verification** | Magic DRC (`0` errors) & Netgen LVS | **100% Passed** |
+
+## Repository Structure
+- `rtl/` — Modular synthesizable Verilog (`frontend/`, `pmu/`, `core/`, `bus/`, `top/`)
+- `tb/` — Unit and full-chip closed-loop AXI4-Lite testbenches (`unit/`, `soc/`)
+- `fw/golden_model/` — Quantized sparse INT8 training, RLE `.hex` encoder, and bit-exact reference
+- `openlane/neurosense_soc_top/` — OpenLane 2 configuration (`config.json`) and SDC constraints (`base.sdc`)
+- `signoff/` — Archived `metrics_sky130.json` and `manufacturability.rpt`
