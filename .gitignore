@@ -1,0 +1,19 @@
+# Simulation & Waveform Artifacts (Prevent >100MB Git push failures)
+*.vcd
+*.fst
+*.lxt2
+*.vvp
+*.log
+obj_dir/
+sim_build/
+work/
+
+# OpenLane Heavy Intermediate Runs (Final signoff files go into signoff/)
+openlane/*/runs/
+
+# Python & OS Junk
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+Thumbs.db
