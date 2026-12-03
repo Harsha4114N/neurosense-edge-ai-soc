@@ -34,3 +34,13 @@ Verified across an 8-frame sensor stream (`fw/golden_model/sparse_model_gen.py` 
 - `fw/golden_model/` — Quantized sparse INT8 training, RLE `.hex` encoder, and bit-exact reference
 - `openlane/neurosense_soc_top/` — OpenLane 2 configuration (`config.json`) and SDC constraints (`base.sdc`)
 - `signoff/` — Archived `metrics_sky130.json` and `manufacturability.rpt`
+
+## Silicon Verification & Physical Layout Gallery
+### 1. Full-SoC Closed-Loop Waveform (GTKWave)
+![Closed-Loop SoC Waveform](01_soc_closed_loop_waveform.jpeg)
+
+### 2. SkyWater 130nm Sign-Off & PPA Summary
+![OpenLane Sign-Off Summary](02_openlane_signoff_summary.jpeg)
+
+### 3. Routed Silicon Die Layout (KLayout — 46,784 Cells, 0.524 mm²)
+![KLayout Sky130 GDSII Layout](03_klayout_sky130_gdsii.jpeg)
