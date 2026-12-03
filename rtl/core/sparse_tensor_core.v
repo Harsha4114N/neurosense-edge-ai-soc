@@ -3,6 +3,7 @@
 module sparse_tensor_core (
     input  wire         clk,
     input  wire         rst_n,
+    input  wire         clk_en,
     input  wire         start,
     input  wire [127:0] feat_flat,
     input  wire         mem_we,
@@ -39,6 +40,7 @@ module sparse_tensor_core (
                 2'd2: w2_mem[mem_addr[5:0]] <= mem_wdata;
                 2'd3: b2_mem[mem_addr[1:0]] <= mem_wdata[7:0];
             endcase
+            end
         end
     end
 
@@ -76,12 +78,14 @@ module sparse_tensor_core (
     wire [7:0] b2_nxt  = b2_mem[neuron_idx[1:0] + 2'd1];
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            state <= S_IDLE; done <= 1'b0; pred_class <= 4'd0;
+            state <= S_IDLE; done <= 1'b0;
+            if (clk_en) begin pred_class <= 4'd0;
             conf_score <= 16'd0; skipped_macs <= 32'd0; executed_macs <= 32'd0;
             neuron_idx <= 4'd0; slot_idx <= 4'd0; in_idx <= 4'd0;
             acc <= 24'sd0; best_score <= -16'sd32768;
         end else begin
             done <= 1'b0;
+            if (clk_en) begin
             case (state)
                 S_IDLE: if (start) begin
                     state <= S_L1; neuron_idx <= 4'd0; slot_idx <= 4'd0; in_idx <= 4'd0;
@@ -151,6 +155,7 @@ module sparse_tensor_core (
                     conf_score <= best_score; done <= 1'b1; state <= S_IDLE;
                 end
             endcase
+            end
         end
     end
 endmodule

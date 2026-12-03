@@ -23,7 +23,7 @@ module tb_tensor_core;
     );
 
     sparse_tensor_core u_core (
-        .clk(clk), .rst_n(rst_n), .start(start), .feat_flat(feat_flat),
+        .clk(clk), .clk_en(1'b1), .rst_n(rst_n), .start(start), .feat_flat(feat_flat),
         .mem_we(1'b0), .mem_bank(2'd0), .mem_addr(8'd0), .mem_wdata(12'd0),
         .done(done), .pred_class(pred_class), .conf_score(conf_score),
         .skipped_macs(skipped_macs), .executed_macs(executed_macs)

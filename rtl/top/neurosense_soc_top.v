@@ -84,12 +84,9 @@ module neurosense_soc_top (
         .total_cycles(total_cycles), .active_cycles(active_cycles)
     );
 
-    icg_cell u_icg (
-        .clk(clk), .en(core_clk_en | mem_we), .scan_en(scan_en), .gclk(core_clk)
-    );
 
     sparse_tensor_core u_core (
-        .clk(core_clk), .rst_n(rst_n), .start(start_infer),
+        .clk(clk), .clk_en(core_clk_en | mem_we), .rst_n(rst_n), .start(start_infer),
         .feat_flat(feat_flat), .mem_we(mem_we), .mem_bank(mem_bank),
         .mem_addr(mem_addr), .mem_wdata(mem_wdata), .done(infer_done),
         .pred_class(pred_class), .conf_score(conf_score),
