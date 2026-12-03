@@ -40,7 +40,7 @@ module neurosense_soc_top (
     /* verilator lint_off UNUSEDSIGNAL */ wire [23:0] last_energy;
     wire [127:0] feat_flat;
 
-    wire        core_clk_en, start_infer, core_clk, infer_done;
+    wire core_clk_en, start_infer, infer_done; (* keep = "true" *) wire core_clk;
     wire [3:0]  pred_class;
     wire [15:0] conf_score;
     wire [31:0] total_cycles, active_cycles, skipped_macs, executed_macs;
