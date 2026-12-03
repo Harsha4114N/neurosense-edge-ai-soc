@@ -3,7 +3,9 @@
 module neurosense_soc_top (
     input  wire        clk,
     input  wire        rst_n,
+    /* verilator lint_off UNUSEDSIGNAL */
     input  wire        scan_en,
+    /* verilator lint_on UNUSEDSIGNAL */
     input  wire        adc_valid,
     input  wire [11:0] adc_data,
     output wire        host_irq,
@@ -37,10 +39,12 @@ module neurosense_soc_top (
     wire [11:0] mem_wdata;
 
     wire        frame_done, wake_req;
-    /* verilator lint_off UNUSEDSIGNAL */ wire [23:0] last_energy;
+    /* verilator lint_off UNUSEDSIGNAL */
+    wire [23:0] last_energy;
+    /* verilator lint_on UNUSEDSIGNAL */
     wire [127:0] feat_flat;
 
-    wire core_clk_en, start_infer, infer_done; (* keep = "true" *) wire core_clk;
+    wire        core_clk_en, start_infer, infer_done;
     wire [3:0]  pred_class;
     wire [15:0] conf_score;
     wire [31:0] total_cycles, active_cycles, skipped_macs, executed_macs;
@@ -84,10 +88,10 @@ module neurosense_soc_top (
         .total_cycles(total_cycles), .active_cycles(active_cycles)
     );
 
-
     sparse_tensor_core u_core (
-        .clk(clk), .clk_en(core_clk_en | mem_we), .rst_n(rst_n), .start(start_infer),
-        .feat_flat(feat_flat), .mem_we(mem_we), .mem_bank(mem_bank),
+        .clk(clk), .clk_en(core_clk_en | mem_we), .rst_n(rst_n),
+        .start(start_infer), .feat_flat(feat_flat),
+        .mem_we(mem_we), .mem_bank(mem_bank),
         .mem_addr(mem_addr), .mem_wdata(mem_wdata), .done(infer_done),
         .pred_class(pred_class), .conf_score(conf_score),
         .skipped_macs(skipped_macs), .executed_macs(executed_macs)

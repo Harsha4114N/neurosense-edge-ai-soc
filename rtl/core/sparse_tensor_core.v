@@ -2,8 +2,8 @@
 
 module sparse_tensor_core (
     input  wire         clk,
-    input  wire         rst_n,
     input  wire         clk_en,
+    input  wire         rst_n,
     input  wire         start,
     input  wire [127:0] feat_flat,
     input  wire         mem_we,
@@ -40,7 +40,6 @@ module sparse_tensor_core (
                 2'd2: w2_mem[mem_addr[5:0]] <= mem_wdata;
                 2'd3: b2_mem[mem_addr[1:0]] <= mem_wdata[7:0];
             endcase
-            end
         end
     end
 
@@ -78,36 +77,22 @@ module sparse_tensor_core (
     wire [7:0] b2_nxt  = b2_mem[neuron_idx[1:0] + 2'd1];
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            state <= S_IDLE; done <= 1'b0;
-            if (clk_en) begin pred_class <= 4'd0;
+            state <= S_IDLE; done <= 1'b0; pred_class <= 4'd0;
             conf_score <= 16'd0; skipped_macs <= 32'd0; executed_macs <= 32'd0;
             neuron_idx <= 4'd0; slot_idx <= 4'd0; in_idx <= 4'd0;
             acc <= 24'sd0; best_score <= -16'sd32768;
         end else begin
             done <= 1'b0;
             if (clk_en) begin
-            case (state)
-                S_IDLE: if (start) begin
-                    state <= S_L1; neuron_idx <= 4'd0; slot_idx <= 4'd0; in_idx <= 4'd0;
-                    acc <= {{10{b1_init[7]}}, b1_init, 6'b0};
-                end
-                S_L1: begin
-                    if (target_idx >= 5'd16) begin
-                        skipped_macs <= skipped_macs + {27'd0, (5'd16 - {1'b0, in_idx})};
-                        hid_mem[neuron_idx] <= (acc[23] ? 8'd0 : ((|acc[23:13]) ? 8'd127 : {1'b0, acc[12:6]}));
-                        slot_idx <= 4'd0; in_idx <= 4'd0;
-                        if (neuron_idx == 4'd15) begin
-                            state <= S_L2; neuron_idx <= 4'd0;
-                            acc <= {{10{b2_init[7]}}, b2_init, 6'b0};
-                        end else begin
-                            neuron_idx <= neuron_idx + 4'd1;
-                            acc <= {{10{b1_nxt[7]}}, b1_nxt, 6'b0};
-                        end
-                    end else begin
-                        skipped_macs  <= skipped_macs  + {28'd0, skip_zeros} + {31'd0, zero_skip_dyn};
-                        executed_macs <= executed_macs + {31'd0, ~zero_skip_dyn};
-                        if (next_in == 5'd16 || slot_idx == 4'd15) begin
-                            hid_mem[neuron_idx] <= relu_q;
+                case (state)
+                    S_IDLE: if (start) begin
+                        state <= S_L1; neuron_idx <= 4'd0; slot_idx <= 4'd0; in_idx <= 4'd0;
+                        acc <= {{10{b1_init[7]}}, b1_init, 6'b0};
+                    end
+                    S_L1: begin
+                        if (target_idx >= 5'd16) begin
+                            skipped_macs <= skipped_macs + {27'd0, (5'd16 - {1'b0, in_idx})};
+                            hid_mem[neuron_idx] <= (acc[23] ? 8'd0 : ((|acc[23:13]) ? 8'd127 : {1'b0, acc[12:6]}));
                             slot_idx <= 4'd0; in_idx <= 4'd0;
                             if (neuron_idx == 4'd15) begin
                                 state <= S_L2; neuron_idx <= 4'd0;
@@ -117,28 +102,28 @@ module sparse_tensor_core (
                                 acc <= {{10{b1_nxt[7]}}, b1_nxt, 6'b0};
                             end
                         end else begin
-                            acc <= acc_next; in_idx <= next_in[3:0]; slot_idx <= slot_idx + 4'd1;
+                            skipped_macs  <= skipped_macs  + {28'd0, skip_zeros} + {31'd0, zero_skip_dyn};
+                            executed_macs <= executed_macs + {31'd0, ~zero_skip_dyn};
+                            if (next_in == 5'd16 || slot_idx == 4'd15) begin
+                                hid_mem[neuron_idx] <= relu_q;
+                                slot_idx <= 4'd0; in_idx <= 4'd0;
+                                if (neuron_idx == 4'd15) begin
+                                    state <= S_L2; neuron_idx <= 4'd0;
+                                    acc <= {{10{b2_init[7]}}, b2_init, 6'b0};
+                                end else begin
+                                    neuron_idx <= neuron_idx + 4'd1;
+                                    acc <= {{10{b1_nxt[7]}}, b1_nxt, 6'b0};
+                                end
+                            end else begin
+                                acc <= acc_next; in_idx <= next_in[3:0]; slot_idx <= slot_idx + 4'd1;
+                            end
                         end
                     end
-                end
-                S_L2: begin
-                    if (target_idx >= 5'd16) begin
-                        skipped_macs <= skipped_macs + {27'd0, (5'd16 - {1'b0, in_idx})};
-                        if (neuron_idx == 4'd0 || $signed(acc[21:6]) > $signed(best_score)) begin
-                            best_score <= acc[21:6]; pred_class <= neuron_idx;
-                        end
-                        slot_idx <= 4'd0; in_idx <= 4'd0;
-                        if (neuron_idx == 4'd3) state <= S_DONE;
-                        else begin
-                            neuron_idx <= neuron_idx + 4'd1;
-                            acc <= {{10{b2_nxt[7]}}, b2_nxt, 6'b0};
-                        end
-                    end else begin
-                        skipped_macs  <= skipped_macs  + {28'd0, skip_zeros} + {31'd0, zero_skip_dyn};
-                        executed_macs <= executed_macs + {31'd0, ~zero_skip_dyn};
-                        if (next_in == 5'd16 || slot_idx == 4'd15) begin
-                            if (neuron_idx == 4'd0 || $signed(logit_q) > $signed(best_score)) begin
-                                best_score <= logit_q; pred_class <= neuron_idx;
+                    S_L2: begin
+                        if (target_idx >= 5'd16) begin
+                            skipped_macs <= skipped_macs + {27'd0, (5'd16 - {1'b0, in_idx})};
+                            if (neuron_idx == 4'd0 || $signed(acc[21:6]) > $signed(best_score)) begin
+                                best_score <= acc[21:6]; pred_class <= neuron_idx;
                             end
                             slot_idx <= 4'd0; in_idx <= 4'd0;
                             if (neuron_idx == 4'd3) state <= S_DONE;
@@ -147,14 +132,27 @@ module sparse_tensor_core (
                                 acc <= {{10{b2_nxt[7]}}, b2_nxt, 6'b0};
                             end
                         end else begin
-                            acc <= acc_next; in_idx <= next_in[3:0]; slot_idx <= slot_idx + 4'd1;
+                            skipped_macs  <= skipped_macs  + {28'd0, skip_zeros} + {31'd0, zero_skip_dyn};
+                            executed_macs <= executed_macs + {31'd0, ~zero_skip_dyn};
+                            if (next_in == 5'd16 || slot_idx == 4'd15) begin
+                                if (neuron_idx == 4'd0 || $signed(logit_q) > $signed(best_score)) begin
+                                    best_score <= logit_q; pred_class <= neuron_idx;
+                                end
+                                slot_idx <= 4'd0; in_idx <= 4'd0;
+                                if (neuron_idx == 4'd3) state <= S_DONE;
+                                else begin
+                                    neuron_idx <= neuron_idx + 4'd1;
+                                    acc <= {{10{b2_nxt[7]}}, b2_nxt, 6'b0};
+                                end
+                            end else begin
+                                acc <= acc_next; in_idx <= next_in[3:0]; slot_idx <= slot_idx + 4'd1;
+                            end
                         end
                     end
-                end
-                S_DONE: begin
-                    conf_score <= best_score; done <= 1'b1; state <= S_IDLE;
-                end
-            endcase
+                    S_DONE: begin
+                        conf_score <= best_score; done <= 1'b1; state <= S_IDLE;
+                    end
+                endcase
             end
         end
     end
