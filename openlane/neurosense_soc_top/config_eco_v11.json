@@ -1,0 +1,26 @@
+{
+    "DESIGN_NAME": "neurosense_soc_top",
+    "VERILOG_FILES": [
+        "dir::../../rtl/bus/axi4_lite_slave.v",
+        "dir::../../rtl/frontend/sensor_activity_fe.v",
+        "dir::../../rtl/pmu/neurosense_pmu.v",
+        "dir::../../rtl/core/sparse_tensor_core.v",
+        "dir::../../rtl/top/neurosense_soc_top.v"
+    ],
+    "CLOCK_PORT": "clk",
+    "CLOCK_PERIOD": 25.0,
+    "PNR_SDC_FILE": "dir::base.sdc",
+    "SIGNOFF_SDC_FILE": "dir::base.sdc",
+    "FP_CORE_UTIL": 35,
+    "PL_TARGET_DENSITY_PCT": 45,
+    "GPL_CELL_PADDING": 2,
+    "DPL_CELL_PADDING": 2,
+    "MAX_FANOUT_CONSTRAINT": 20,
+    "DIODE_ON_PORTS": "none",
+    "RUN_HEURISTIC_DIODE_INSERTION": false,
+    "GRT_ANTENNA_ITERS": 0,
+    "GRT_ANTENNA_MARGIN": 20,
+    "DIODE_PADDING": 0,
+    "HEURISTIC_ANTENNA_THRESHOLD": 80,
+    "RUN_REPAIR_ANTENNAS": false
+}
