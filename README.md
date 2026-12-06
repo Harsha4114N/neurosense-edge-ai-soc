@@ -44,3 +44,20 @@ Verified across an 8-frame sensor stream (`fw/golden_model/sparse_model_gen.py` 
 
 ### 3. Routed Silicon Die Layout (KLayout — 46,784 Cells, 0.524 mm²)
 ![KLayout Sky130 GDSII Layout](03_klayout_sky130_gdsii.jpeg)
+
+## 4. Post-Layout Gate-Level VCD Power & Formal Verification
+
+Replacing vectorless default power estimates (`15.20 mW`), post-route gate-level simulations (`neurosense_soc_top.nl.v` + `nom.spef`) were annotated in **OpenSTA (`read_vcd`)** across **0%–90% weight sparsity** at `1.8 V`, `100 MHz` (`tt_025C_1v80`):
+
+![Post-Layout VCD Power vs Sparsity](docs/power_vs_sparsity.png)
+
+| Operating Mode / Sparsity | Internal | Switching | Leakage | Total Power | Compute Dynamic ($\Delta P$) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Always-On Sleep / Sense** | 10.80 mW | 3.26 mW | 0.18 µW | **14.00 mW** | **0.00 mW** (Clock-tree floor) |
+| **Active Inference (90% Sparse)** | 10.80 mW | 3.31 mW | 0.18 µW | **14.10 mW** | **0.10 mW (-85.7%)** |
+| **Active Inference (75% Sparse)** | 10.80 mW | 3.39 mW | 0.18 µW | **14.20 mW** | **0.20 mW (-71.4%)** |
+| **Active Inference (0% Dense)** | 11.00 mW | 3.74 mW | 0.18 µW | **14.70 mW** | **0.70 mW (Baseline)** |
+
+* **PMU Power States & Latency Spec:** [`docs/pmu_architecture.md`](docs/pmu_architecture.md) (`34-cycle / 340 ns` autonomous event wake-up, `1-cycle` host override)
+* **Post-Route Antenna ECO Technical Note:** [`docs/antenna_eco_note.md`](docs/antenna_eco_note.md)
+* **Formal Verification & Constrained-Random RLE:** [`formal/pmu_formal.sv`](formal/pmu_formal.sv), [`scripts/verify_random_rle.py`](scripts/verify_random_rle.py)
